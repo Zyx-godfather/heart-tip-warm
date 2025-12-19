@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>爱心温馨提示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+        }
+        .tip-box {
+            position: absolute;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-family: "微软雅黑", sans-serif;
+            font-size: 14px;
+            color: #fff;
+            z-index: 999;
+            transform: translate(-50%, -50%);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; scale: 0.8; }
+            to { opacity: 1; scale: 1; }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 1. 生成爱心坐标（复刻Python的generate_heart_points函数）
+        function generateHeartPoints(centerX, centerY, scale = 20) {
+            const heartPoints = [];
+            for (let t = 0; t < 360; t += 5) { // 每5度取一个点，更密集
+                const theta = t * Math.PI / 180;
+                const x = 16 * Math.pow(Math.sin(theta), 3);
+                const y = 13 * Math.cos(theta) - 5 * Math.cos(2 * theta) - 2 * Math.cos(3 * theta) - Math.cos(4 * theta);
+                // 转换为屏幕坐标并缩放
+                const screenX = centerX + x * scale;
+                const screenY = centerY - y * scale; // 屏幕Y轴向下，取反
+                heartPoints.push({ x: screenX, y: screenY });
+            }
+            return heartPoints;
+        }
+
+        // 2. 温馨提示语列表（和Python的tips一致）
+        const tips = [
+            "多喝水哦~", "保持微笑~", "早点休息~", "好运连连~",
+            "要开心~", "要快乐~", "要健康~", "要平安~",
+            "远离不开心的人和事~", "暴富发财~", "心想事成~",
+            "每天元气满满~", "好好爱自己~", "别熬夜~", "注意保暖~"
+        ];
+
+        // 3. 背景颜色列表（和Python的bg_colors一致）
+        const bgColors = [
+            "lightpink", "hotpink", "skyblue", "lightgreen",
+            "lavender", "coral", "bisque", "aquamarine"
+        ];
+
+        // 4. 创建温馨提示弹窗（复刻Python的show_warm_tip函数）
+        function createTip(x, y) {
+            const tipBox = document.createElement("div");
+            tipBox.className = "tip-box";
+            // 随机选提示语和背景色
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            const randomBg = bgColors[Math.floor(Math.random() * bgColors.length)];
+            // 设置样式
+            tipBox.innerText = randomTip;
+            tipBox.style.left = `${x}px`;
+            tipBox.style.top = `${y}px`;
+            tipBox.style.background = randomBg;
+            // 文字颜色适配（深色背景用白色，浅色用黑色）
+            const lightColors = ["lightpink", "skyblue", "lightgreen", "lavender", "bisque", "aquamarine"];
+            tipBox.style.color = lightColors.includes(randomBg) ? "#333" : "#fff";
+            // 添加到页面
+            document.body.appendChild(tipBox);
+            // 可选：3秒后移除弹窗（模拟动态效果）
+            setTimeout(() => {
+                tipBox.style.opacity = 0;
+                setTimeout(() => tipBox.remove(), 300);
+            }, 3000);
+        }
+
+        // 5. 主逻辑：生成爱心并逐个创建弹窗
+        function init() {
+            // 获取屏幕中心坐标
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            // 生成爱心坐标
+            const heartPoints = generateHeartPoints(centerX, centerY, window.innerWidth / 12); // 自适应缩放
+            // 逐个在爱心坐标上创建弹窗，间隔200ms（动画效果）
+            heartPoints.forEach((point, index) => {
+                setTimeout(() => {
+                    createTip(point.x, point.y);
+                }, index * 200);
+            });
+            // 循环生成（可选）
+            setInterval(() => {
+                heartPoints.forEach((point, index) => {
+                    setTimeout(() => {
+                        createTip(point.x, point.y);
+                    }, index * 200);
+                });
+            }, 10000);
+        }
+
+        // 页面加载后执行
+        window.onload = init;
+        // 窗口大小变化时重新生成
+        window.onresize = init;
+    </script>
+</body>
+</html>
